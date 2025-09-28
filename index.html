@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAPTER 5 PRACTICE QUIZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Softer, complementary green gradient */
+            background: linear-gradient(135deg, #004d40, #5cd685);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .glass-container {
+            /* Glass UI base styles */
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 800px;
+            color: #f0f9ff; /* Soft white text */
+        }
+        .glass-button {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .glass-button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+        .glass-button:active {
+            transform: translateY(0);
+        }
+        .correct {
+            background-color: #10b981 !important; /* Calmer green for correct */
+            color: #064e3b !important;
+        }
+        .incorrect {
+            background-color: #f87171 !important; /* Soft red for incorrect */
+            color: #7f1d1d !important;
+        }
+        .disabled-button {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-300 selection:text-green-900">
+    <div class="glass-container flex flex-col items-center">
+        <h1 class="text-4xl font-bold mb-8 text-center drop-shadow-lg">CHAPTER 5 PRACTICE QUIZ</h1>
+
+        <!-- Quiz Item List (Default View) -->
+        <div id="item-list" class="w-full">
+            <h2 class="text-2xl text-center mb-4">Select an Item to Start From (<span id="total-items-display">247</span> Total)</h2>
+            <div id="item-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 mb-6 max-h-[70vh] overflow-y-auto p-2 rounded-lg bg-gray-800/20">
+                <!-- Item buttons will be generated here -->
+            </div>
+        </div>
+
+        <!-- Quiz Application (Hidden by default) -->
+        <div id="quiz-app" class="w-full hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Item <span id="item-number">1</span></h2>
+                <div class="text-xl font-bold">Score: <span id="score">0</span></div>
+            </div>
+
+            <div id="question-card" class="bg-gray-800/20 p-6 rounded-xl shadow-inner mb-6">
+                <p id="question-text" class="text-xl font-medium mb-6 leading-relaxed">Question text goes here.</p>
+                <div id="options-container" class="space-y-4">
+                    <!-- Options will be injected here by JS -->
+                </div>
+            </div>
+
+            <p id="feedback-text" class="text-center font-bold text-lg mb-4 hidden"></p>
+            
+            <div class="flex justify-center space-x-4">
+                <button id="next-button" onclick="loadNextQuestion()" class="glass-button px-6 py-3 rounded-full text-lg font-semibold shadow-lg hidden">Next Item</button>
+                <button id="reset-button" onclick="showItemList()" class="glass-button px-6 py-3 rounded-full text-lg font-semibold shadow-lg hidden">Back to Item List</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+    {
+        "id": 1,
+        "question": "What are disease-causing microorganisms called?",
+        "options": ["A) Flora", "B) Commensals", "C) Pathogens", "D) Vectors"],
+        "correctAnswer": "C) Pathogens"
+    },
+    {
+        "id": 2,
+        "question": "What special properties allow pathogenic microorganisms to invade the human body or produce toxins?",
+        "options": ["A) Motility", "B) Metabolic rate", "C) Pathogenic properties", "D) Normal flora properties"],
+        "correctAnswer": "C) Pathogenic properties"
+    },
+    {
+        "id": 3,
+        "question": "When does a state of disease result?",
+        "options": ["A) When a microorganism colonizes the body", "B) When a microorganism is present", "C) When a microorganism overcomes the body's defenses", "D) When the body produces antibodies"],
+        "correctAnswer": "C) When a microorganism overcomes the body's defenses"
+    },
+    {
+        "id": 4,
+        "question": "What is the scientific study of disease called?",
+        "options": ["A) Epidemiology", "B) Etiology", "C) Pathogenesis", "D) Pathology"],
+        "correctAnswer": "D) Pathology"
+    },
+    {
+        "id": 5,
+        "question": "What part of pathology focuses on the cause of disease?",
+        "options": ["A) Pathogenesis", "B) Etiology", "C) Structural Changes", "D) Functional Changes"],
+        "correctAnswer": "B) Etiology"
+    },
+    {
+        "id": 6,
+        "question": "What is the term for the development and progression of disease?",
+        "options": ["A) Etiology", "B) Pathology", "C) Pathogenesis", "D) Infection"],
+        "correctAnswer": "C) Pathogenesis"
+    },
+    {
+        "id": 7,
+        "question": "Pathology also focuses on the structural and functional changes of disease, which are its effects on what?",
+        "options": ["A) The environment", "B) The body", "C) The pathogen", "D) The vector"],
+        "correctAnswer": "B) The body"
+    },
+    {
+        "id": 8,
+        "question": "What involves the invasion or colonization of the body by pathogenic microorganisms?",
+        "options": ["A) Disease", "B) Infection", "C) Pathology", "D) Pathogenesis"],
+        "correctAnswer": "B) Infection"
+    },
+    {
+        "id": 9,
+        "question": "An example given where infection can occur without resulting in detectable disease is infection with which virus without AIDS symptoms?",
+        "options": ["A) Poliovirus", "B) Influenza", "C) HIV", "D) Ebola"],
+        "correctAnswer": "C) HIV"
+    },
+    {
+        "id": 10,
+        "question": "A state of abnormality where part or all of the body cannot perform normal functions is the definition of what?",
+        "options": ["A) Infection", "B) Disease", "C) Syndrome", "D) Etiology"],
+        "correctAnswer": "B) Disease"
+    },
+    {
+        "id": 11,
+        "question": "Disease results from an infection that leads to what?",
+        "options": ["A) Fever", "B) Changes in health", "C) Commensalism", "D) Pathogenesis"],
+        "correctAnswer": "B) Changes in health"
+    },
+    {
+        "id": 12,
+        "question": "What example is given where the presence of certain microorganisms in atypical locations can lead to infections?",
+        "options": ["A) Staphylococcus on the skin", "B) E. coli in the urinary tract", "C) Lactobacillus in the vagina", "D) Candida in the mouth"],
+        "correctAnswer": "B) E. coli in the urinary tract"
+    },
+    {
+        "id": 13,
+        "question": "What is true about most microorganisms?",
+        "options": ["A) They are all pathogenic", "B) They all produce toxins", "C) They are not pathogenic; some can even be beneficial to the host", "D) They always cause disease"],
+        "correctAnswer": "C) They are not pathogenic; some can even be beneficial to the host"
+    },
+    {
+        "id": 14,
+        "question": "What is the location of the bacteria described as \"orange\" in Figure 14.1 (a)?",
+        "options": ["A) Small intestine", "B) Lining of the stomach", "C) Surface of the nasal epithelium", "D) Conjunctiva"],
+        "correctAnswer": "C) Surface of the nasal epithelium"
+    },
+    {
+        "id": 15,
+        "question": "What is the color of the bacteria shown on the lining of the stomach in Figure 14.1 (b)?",
+        "options": ["A) Orange", "B) Red", "C) Brown", "D) Green"],
+        "correctAnswer": "C) Brown"
+    },
+    {
+        "id": 16,
+        "question": "What is the size scale given for the bacteria in the small intestine in Figure 14.1 (c)?",
+        "options": ["A) 2.5 $\\mu m$", "B) 2 $\\mu m$", "C) 1 $\\mu m$", "D) 0.5 nm"],
+        "correctAnswer": "C) 1 $\\mu m$"
+    },
+    {
+        "id": 17,
+        "question": "What is a principal component of the normal microbiota of the skin?",
+        "options": ["A) Streptococcus pneumoniae", "B) Escherichia coli", "C) Propionibacterium", "D) Vibrio cholerae"],
+        "correctAnswer": "C) Propionibacterium"
+    },
+    {
+        "id": 18,
+        "question": "What is one antimicrobial property of the skin that inhibits many microbes?",
+        "options": ["A) High moisture content", "B) Low pH", "C) Presence of E. coli", "D) High temperature"],
+        "correctAnswer": "B) Low pH"
+    },
+    {
+        "id": 19,
+        "question": "What part of the eye contains basically the same microbiota found on the skin?",
+        "options": ["A) Retina", "B) Cornea", "C) Conjunctiva", "D) Iris"],
+        "correctAnswer": "C) Conjunctiva"
+    },
+    {
+        "id": 20,
+        "question": "Which of the following is a principal component of the normal microbiota of the nose (Upper Respiratory System)?",
+        "options": ["A) Candida", "B) Staphylococcus aureus", "C) Treponema", "D) Plasmodium"],
+        "correctAnswer": "B) Staphylococcus aureus"
+    },
+    {
+        "id": 21,
+        "question": "What mechanism removes many microbes from the Nose and Throat?",
+        "options": ["A) Salivary flow", "B) Urine flow", "C) Ciliary action", "D) High pH"],
+        "correctAnswer": "C) Ciliary action"
+    },
+    {
+        "id": 22,
+        "question": "What condition makes the mouth an ideal environment that supports very large and diverse microbial populations?",
+        "options": ["A) Low moisture", "B) Abundant moisture, warmth, and the constant presence of food", "C) Acidic secretions only", "D) Low nutrients"],
+        "correctAnswer": "B) Abundant moisture, warmth, and the constant presence of food"
+    },
+    {
+        "id": 23,
+        "question": "Which microorganism is a principal component of the normal microbiota of the Mouth?",
+        "options": ["A) Micrococcus", "B) Lactobacillus", "C) Rickettsia", "D) Ehrlichia"],
+        "correctAnswer": "B) Lactobacillus"
+    },
+    {
+        "id": 24,
+        "question": "The Large Intestine contains the largest numbers of resident microbiota in the body because of its available moisture and what else?",
+        "options": ["A) Low pH", "B) Nutrients", "C) Saliva", "D) Low temperature"],
+        "correctAnswer": "B) Nutrients"
+    },
+    {
+        "id": 25,
+        "question": "Which of the following is a principal component of the normal microbiota of the Large Intestine?",
+        "options": ["A) Staphylococcus epidermidis", "B) Streptococcus pneumoniae", "C) Escherichia coli", "D) Propionibacterium"],
+        "correctAnswer": "C) Escherichia coli"
+    },
+    {
+        "id": 26,
+        "question": "The lower urethra in both sexes has a resident population; the vagina has an acid-tolerant population of microbes because of what?",
+        "options": ["A) High moisture", "B) Nature of its secretions", "C) High pH", "D) Low nutrients"],
+        "correctAnswer": "B) Nature of its secretions"
+    },
+    {
+        "id": 27,
+        "question": "What mechanically removes microbes from the Urinary Systems?",
+        "options": ["A) Mucus", "B) Cilia", "C) Urine flow", "D) Secretions"],
+        "correctAnswer": "C) Urine flow"
+    },
+    {
+        "id": 28,
+        "question": "Microbial populations begin to establish before birth primarily through what?",
+        "options": ["A) Breathing", "B) Feeding", "C) The placental microbiome", "D) The intestinal tract"],
+        "correctAnswer": "C) The placental microbiome"
+    },
+    {
+        "id": 29,
+        "question": "What type of bacteria, along with Enterobacteriaceae, is included in the placental microbiome?",
+        "options": ["A) Streptococcus", "B) Propionibacterium", "C) Clostridium", "D) Neisseria"],
+        "correctAnswer": "B) Propionibacterium"
+    },
+    {
+        "id": 30,
+        "question": "Which bacteria rapidly increase in the mother's vagina before birth, becoming predominant in the newborn's intestine?",
+        "options": ["A) E. coli", "B) Staphylococcus", "C) Lactobacilli", "D) Candida"],
+        "correctAnswer": "C) Lactobacilli"
+    },
+    {
+        "id": 31,
+        "question": "Additional microorganisms are introduced to the newborn through breathing and what else?",
+        "options": ["A) Vaccination", "B) Feeding", "C) Contact with soil", "D) Insect bites"],
+        "correctAnswer": "B) Feeding"
+    },
+    {
+        "id": 32,
+        "question": "The microbiome undergoes significant changes during the first how many years of life as it becomes established?",
+        "options": ["A) One year", "B) Three years", "C) Five years", "D) Ten years"],
+        "correctAnswer": "B) Three years"
+    },
+    {
+        "id": 33,
+        "question": "The human body contains approximately $3\\times10^{13}$ body cells and an estimated how many bacterial cells?",
+        "options": ["A) $3\\times10^{13}$", "B) $4\\times10^{13}$", "C) $5\\times10^{12}$", "D) $1\\times10^{14}$"],
+        "correctAnswer": "B) $4\\times10^{13}$"
+    },
+    {
+        "id": 34,
+        "question": "The Human Microbiome Project was initiated in what year?",
+        "options": ["A) 1983", "B) 1997", "C) 2002", "D) 2007"],
+        "correctAnswer": "D) 2007"
+    },
+    {
+        "id": 35,
+        "question": "What is the term for microorganisms that colonize the body without causing disease under normal conditions?",
+        "options": ["A) Transient Microbiota", "B) Pathogens", "C) Normal Microbiota", "D) Parasites"],
+        "correctAnswer": "C) Normal Microbiota"
+    },
+    {
+        "id": 36,
+        "question": "Normal microbiota was previously referred to as what?",
+        "options": ["A) Normal fauna", "B) Normal parasites", "C) Normal flora", "D) Transient flora"],
+        "correctAnswer": "C) Normal flora"
+    },
+    {
+        "id": 37,
+        "question": "Microorganisms that are present temporarily for days, weeks, or months before disappearing are called what?",
+        "options": ["A) Normal Microbiota", "B) Pathogens", "C) Transient Microbiota", "D) Resident Flora"],
+        "correctAnswer": "C) Transient Microbiota"
+    },
+    {
+        "id": 38,
+        "question": "Besides the availability of nutrients, what physical and chemical conditions influence microbial distribution?",
+        "options": ["A) Age and diet", "B) Temperature, pH, and host defenses", "C) Lifestyle and occupation", "D) Vaccination status"],
+        "correctAnswer": "B) Temperature, pH, and host defenses"
+    },
+    {
+        "id": 39,
+        "question": "Which of the following is a host variability factor that contributes to variations in microbiota composition among individuals?",
+        "options": ["A) Temperature", "B) pH", "C) Age and diet", "D) Mechanical factors"],
+        "correctAnswer": "C) Age and diet"
+    },
+    {
+        "id": 40,
+        "question": "The process where normal microbiota prevent harmful microorganisms from overgrowing by competing for resources and producing harmful substances is called what?",
+        "options": ["A) Opportunism", "B) Mutualism", "C) Commensalism", "D) Microbial Antagonism"],
+        "correctAnswer": "D) Microbial Antagonism"
+    },
+    {
+        "id": 41,
+        "question": "What symbiotic relationship is described as one organism benefiting while the other is unaffected?",
+        "options": ["A) Mutualism", "B) Parasitism", "C) Commensalism", "D) Antagonism"],
+        "correctAnswer": "C) Commensalism"
+    },
+    {
+        "id": 42,
+        "question": "An example of commensalism is Staphylococcus epidermidis on what part of the body?",
+        "options": ["A) Large intestine", "B) Nasal epithelium", "C) Skin", "D) Stomach lining"],
+        "correctAnswer": "C) Skin"
+    },
+    {
+        "id": 43,
+        "question": "The symbiotic relationship where both organisms benefit is called what?",
+        "options": ["A) Commensalism", "B) Parasitism", "C) Antagonism", "D) Mutualism"],
+        "correctAnswer": "D) Mutualism"
+    },
+    {
+        "id": 44,
+        "question": "An example of mutualism is E. coli synthesizing what vitamin in the large intestine?",
+        "options": ["A) Vitamin C", "B) Vitamin D", "C) Vitamin K", "D) Vitamin A"],
+        "correctAnswer": "C) Vitamin K"
+    },
+    {
+        "id": 45,
+        "question": "What symbiotic relationship is described as one organism benefiting at the expense of another?",
+        "options": ["A) Commensalism", "B) Mutualism", "C) Parasitism", "D) Antagonism"],
+        "correctAnswer": "C) Parasitism"
+    },
+    {
+        "id": 46,
+        "question": "What is the term for infections caused by normally harmless microbes when they access different body sites or if the host's immune system is compromised?",
+        "options": ["A) Primary Infections", "B) Subclinical Infections", "C) Opportunistic Infections", "D) Systemic Infections"],
+        "correctAnswer": "C) Opportunistic Infections"
+    },
+    {
+        "id": 47,
+        "question": "The example given for an opportunistic infection is E. coli causing what type of infection?",
+        "options": ["A) Respiratory tract infection", "B) Urinary tract infection", "C) Skin infection", "D) Digestive tract infection"],
+        "correctAnswer": "B) Urinary tract infection"
+    },
+    {
+        "id": 48,
+        "question": "Which microbe is listed as a common opportunistic pathogen in AIDS patients?",
+        "options": ["A) Neisseria meningitidis", "B) Pneumocystis jirovecii", "C) E. coli", "D) Staphylococcus epidermidis"],
+        "correctAnswer": "B) Pneumocystis jirovecii"
+    },
+    {
+        "id": 49,
+        "question": "What disease is facilitated by oral streptococci cooperating with other microbes?",
+        "options": ["A) Urinary tract infections", "B) Tetanus", "C) Periodontal disease", "D) AIDS"],
+        "correctAnswer": "C) Periodontal disease"
+    },
+    {
+        "id": 50,
+        "question": "What term refers to the cause of diseases?",
+        "options": ["A) Pathogenesis", "B) Epidemiology", "C) Etiology", "D) Pathology"],
+        "correctAnswer": "C) Etiology"
+    },
+    {
+        "id": 51,
+        "question": "The etiology of some diseases, like polio and tuberculosis, is well-known, while the etiology of others, like certain viruses and cancer, is what?",
+        "options": ["A) Completely unknown", "B) Poorly understood", "C) Always genetic", "D) Always degenerative"],
+        "correctAnswer": "B) Poorly understood"
+    },
+    {
+        "id": 52,
+        "question": "What provides a framework for determining the causative agent of infectious diseases?",
+        "options": ["A) Genetic analysis", "B) Epidemiological studies", "C) Koch's postulates", "D) Symptoms and signs"],
+        "correctAnswer": "C) Koch's postulates"
+    },
+    {
+        "id": 53,
+        "question": "According to the first Koch's postulate, the microorganism must be found in abundance in all organisms suffering from the disease, but should not be found in what?",
+        "options": ["A) Laboratory animals", "B) Healthy organisms", "C) Environmental samples", "D) The pure culture"],
+        "correctAnswer": "B) Healthy organisms"
+    },
+    {
+        "id": 54,
+        "question": "The second Koch's postulate requires the microorganism to be isolated from a diseased organism and grown in what?",
+        "options": ["A) Artificial medium", "B) A non-living reservoir", "C) Pure culture", "D) A susceptible host"],
+        "correctAnswer": "C) Pure culture"
+    },
+    {
+        "id": 55,
+        "question": "What should the cultured microorganism do when introduced into a healthy, susceptible host, according to the third Koch's postulate?",
+        "options": ["A) Remain inactive", "B) Be eliminated by the immune system", "C) Be isolated", "D) Cause disease"],
+        "correctAnswer": "D) Cause disease"
+    },
+    {
+        "id": 56,
+        "question": "The fourth Koch's postulate requires the microorganism must be re-isolated from the inoculated, diseased experimental host and identified as being identical to what?",
+        "options": ["A) The culture medium", "B) The original specific causative agent", "C) Other surrounding microbes", "D) The host's normal microbiota"],
+        "correctAnswer": "B) The original specific causative agent"
+    },
+    {
+        "id": 57,
+        "question": "Koch's postulates help determine the etiology of disease, which is the first step in what?",
+        "options": ["A) Culturing the microbe", "B) Treatment and prevention", "C) Isolation", "D) Transmission"],
+        "correctAnswer": "B) Treatment and prevention"
+    },
+    {
+        "id": 58,
+        "question": "Which of the following pathogens is listed as one that cannot be cultured on artificial media?",
+        "options": ["A) Mycobacterium tuberculosis", "B) E. coli", "C) Treponema pallidum", "D) Neisseria meningitidis"],
+        "correctAnswer": "C) Treponema pallidum"
+    },
+    {
+        "id": 59,
+        "question": "What alternative method may researchers use to identify pathogens that cannot be directly cultured?",
+        "options": ["A) Inoculating animal tissues or using chick embryo cultures", "B) Observing symptoms only", "C) Applying antibiotics directly", "D) Using only environmental samples"],
+        "correctAnswer": "A) Inoculating animal tissues or using chick embryo cultures"
+    },
+    {
+        "id": 60,
+        "question": "Which condition is listed as one that can result from multiple pathogens, making it hard to pinpoint a specific cause (Non-Specific Symptoms)?",
+        "options": ["A) Polio", "B) Hemophilia", "C) Nephritis", "D) Tuberculosis"],
+        "correctAnswer": "C) Nephritis"
+    },
+    {
+        "id": 61,
+        "question": "What pathogen is listed as one that can cause various diseases (Multiple Disease Conditions)?",
+        "options": ["A) Vibrio cholerae", "B) Treponema pallidum", "C) Mycobacterium tuberculosis", "D) E. coli 0157:H7"],
+        "correctAnswer": "C) Mycobacterium tuberculosis"
+    },
+    {
+        "id": 62,
+        "question": "What are the subjective changes experienced by the patient (e.g., pain, malaise) called?",
+        "options": ["A) Signs", "B) Syndromes", "C) Symptoms", "D) Diagnoses"],
+        "correctAnswer": "C) Symptoms"
+    },
+    {
+        "id": 63,
+        "question": "Objective changes observable by a physician (e.g., lesions, edema, fever, paralysis) are called what?",
+        "options": ["A) Symptoms", "B) Syndromes", "C) Signs", "D) Etiologies"],
+        "correctAnswer": "C) Signs"
+    },
+    {
+        "id": 64,
+        "question": "A specific group of symptoms and signs that consistently accompany a particular disease is a what?",
+        "options": ["A) Diagnosis", "B) Etiology", "C) Syndrome", "D) Prognosis"],
+        "correctAnswer": "C) Syndrome"
+    },
+    {
+        "id": 65,
+        "question": "Diagnosis is made through evaluation of signs and symptoms along with what?",
+        "options": ["A) Patient history", "B) Laboratory test results", "C) Epidemiological data", "D) Treatment plan"],
+        "correctAnswer": "B) Laboratory test results"
+    },
+    {
+        "id": 66,
+        "question": "Diseases transmitted from an infected person to another (e.g., chickenpox, tuberculosis) are classified as what?",
+        "options": ["A) Noncommunicable Diseases", "B) Contagious Diseases", "C) Communicable Diseases", "D) Latent Diseases"],
+        "correctAnswer": "C) Communicable Diseases"
+    },
+    {
+        "id": 67,
+        "question": "Highly communicable diseases that spread easily (e.g., measles) are called what?",
+        "options": ["A) Noncommunicable Diseases", "B) Contagious Diseases", "C) Sporadic Diseases", "D) Chronic Diseases"],
+        "correctAnswer": "B) Contagious Diseases"
+    },
+    {
+        "id": 68,
+        "question": "Diseases that are not spread between hosts, caused by opportunistic microorganisms or those introduced from the environment (e.g., tetanus), are classified as what?",
+        "options": ["A) Communicable Diseases", "B) Contagious Diseases", "C) Noncommunicable Diseases", "D) Epidemic Diseases"],
+        "correctAnswer": "C) Noncommunicable Diseases"
+    },
+    {
+        "id": 69,
+        "question": "The number of new cases in a population during a specific time period is defined as what?",
+        "options": ["A) Prevalence", "B) Incidence", "C) Morbidity Rate", "D) Mortality Rate"],
+        "correctAnswer": "B) Incidence"
+    },
+    {
+        "id": 70,
+        "question": "What is the total number of cases (new and existing) at a given time called?",
+        "options": ["A) Incidence", "B) Prevalence", "C) Endemic", "D) Epidemic"],
+        "correctAnswer": "B) Prevalence"
+    },
+    {
+        "id": 71,
+        "question": "A disease that occurs occasionally (e.g., typhoid fever) is classified as what?",
+        "options": ["A) Endemic Disease", "B) Epidemic Disease", "C) Sporadic Disease", "D) Pandemic Disease"],
+        "correctAnswer": "C) Sporadic Disease"
+    },
+    {
+        "id": 72,
+        "question": "A disease that is constantly present in a population (e.g., common cold) is classified as what?",
+        "options": ["A) Sporadic Disease", "B) Endemic Disease", "C) Acute Disease", "D) Chronic Disease"],
+        "correctAnswer": "B) Endemic Disease"
+    },
+    {
+        "id": 73,
+        "question": "A disease where many cases occur in a short period (e.g., influenza) is classified as what?",
+        "options": ["A) Endemic Disease", "B) Epidemic Disease", "C) Latent Disease", "D) "],
+        "correctAnswer": "B) Epidemic Disease"
+    },
+    {
+        "id": 74,
+        "question": "An epidemic that occurs worldwide (e.g., AIDS) is called a what?",
+        "options": ["A) Endemic Disease", "B) Pandemic Disease", "C) Sporadic Disease", "D) Acute Disease"],
+        "correctAnswer": "B) Pandemic Disease"
+    },
+    {
+        "id": 75,
+        "question": "What type of disease has a rapid onset and short duration (e.g., influenza)?",
+        "options": ["A) Chronic Disease", "B) Acute Disease", "C) Subacute Disease", "D) Latent Disease"],
+        "correctAnswer": "B) Acute Disease"
+    },
+    {
+        "id": 76,
+        "question": "A disease that develops slowly and lasts for long periods (e.g., tuberculosis) is classified as what?",
+        "options": ["A) Acute Disease", "B) Chronic Disease", "C) Subacute Disease", "D) Latent Disease"],
+        "correctAnswer": "B) Chronic Disease"
+    },
+    {
+        "id": 77,
+        "question": "A disease that is intermediate between acute and chronic (e.g., subacute sclerosing panencephalitis) is called what?",
+        "options": ["A) Acute Disease", "B) Chronic Disease", "C) Subacute Disease", "D) Latent Disease"],
+        "correctAnswer": "C) Subacute Disease"
+    },
+    {
+        "id": 78,
+        "question": "A disease where the causative agent remains inactive but can reactivate later (e.g., shingles, cold sores) is classified as what?",
+        "options": ["A) Acute Disease", "B) Chronic Disease", "C) Subacute Disease", "D) Latent Disease"],
+        "correctAnswer": "D) Latent Disease"
+    },
+    {
+        "id": 79,
+        "question": "What is the protection of a population when most individuals are immune, limiting disease spread, called?",
+        "options": ["A) Herd Immunity", "B) Vaccination", "C) Acute protection", "D) Latent protection"],
+        "correctAnswer": "A) Herd Immunity"
+    },
+    {
+        "id": 80,
+        "question": "What provides long-lasting immunity and reduces disease occurrence?",
+        "options": ["A) Herd immunity", "B) Subclinical infection", "C) Latent disease", "D) Vaccination"],
+        "correctAnswer": "D) Vaccination"
+    },
+    {
+        "id": 81,
+        "question": "An infection that is limited to a small area of the body (e.g., boils, abscesses) is called what?",
+        "options": ["A) Systemic Infection", "B) Local Infection", "C) Focal Infection", "D) Primary Infection"],
+        "correctAnswer": "B) Local Infection"
+    },
+    {
+        "id": 82,
+        "question": "An infection that spreads throughout the body via blood or lymph (e.g., measles) is called what?",
+        "options": ["A) Local Infection", "B) Focal Infection", "C) Systemic Infection", "D) Primary Infection"],
+        "correctAnswer": "C) Systemic Infection"
+    },
+    {
+        "id": 83,
+        "question": "A local infection that spreads to other specific areas is called what?",
+        "options": ["A) Systemic Infection", "B) Focal Infection", "C) Secondary Infection", "D) Subclinical Infection"],
+        "correctAnswer": "B) Focal Infection"
+    },
+    {
+        "id": 84,
+        "question": "What is the term for a toxic inflammatory condition from the spread of microbes or toxins?",
+        "options": ["A) Septicemia", "B) Bacteremia", "C) Toxemia", "D) Sepsis"],
+        "correctAnswer": "D) Sepsis"
+    },
+    {
+        "id": 85,
+        "question": "A systemic infection from pathogens multiplying in the blood is called what?",
+        "options": ["A) Sepsis", "B) Septicemia", "C) Toxemia", "D) Viremia"],
+        "correctAnswer": "B) Septicemia"
+    },
+    {
+        "id": 86,
+        "question": "The presence of bacteria in the blood is called what?",
+        "options": ["A) Septicemia", "B) Bacteremia", "C) Toxemia", "D) Viremia"],
+        "correctAnswer": "B) Bacteremia"
+    },
+    {
+        "id": 87,
+        "question": "The presence of toxins in the blood is called what?",
+        "options": ["A) Sepsis", "B) Bacteremia", "C) Toxemia", "D) Viremia"],
+        "correctAnswer": "C) Toxemia"
+    },
+    {
+        "id": 88,
+        "question": "The presence of viruses in the blood is called what?",
+        "options": ["A) Bacteremia", "B) Toxemia", "C) Septicemia", "D) Viremia"],
+        "correctAnswer": "D) Viremia"
+    },
+    {
+        "id": 89,
+        "question": "The acute infection causing the initial illness is called what?",
+        "options": ["A) Secondary Infection", "B) Primary Infection", "C) Subclinical Infection", "D) Focal Infection"],
+        "correctAnswer": "B) Primary Infection"
+    },
+    {
+        "id": 90,
+        "question": "An infection caused by opportunistic pathogens after the primary infection weakens defenses (e.g., pneumonia following influenza) is called what?",
+        "options": ["A) Primary Infection", "B) Secondary Infection", "C) Systemic Infection", "D) Local Infection"],
+        "correctAnswer": "B) Secondary Infection"
+    },
+    {
+        "id": 91,
+        "question": "What is the term for an infection with no noticeable illness despite pathogen presence (e.g., poliovirus)?",
+        "options": ["A) Primary Infection", "B) Secondary Infection", "C) Latent Disease", "D) Subclinical Infection"],
+        "correctAnswer": "D) Subclinical Infection"
+    },
+    {
+        "id": 92,
+        "question": "What must exist for an infectious disease to occur?",
+        "options": ["A) Host resistance", "B) Transmission", "C) Pathogenesis", "D) Reservoir of Infection"],
+        "correctAnswer": "D) Reservoir of Infection"
+    },
+    {
+        "id": 93,
+        "question": "Pathogens are transmitted to a susceptible host via direct contact, indirect contact, and what other means?",
+        "options": ["A) Sepsis", "B) Vectors (e.g., insects)", "C) Etiology", "D) Convalescence"],
+        "correctAnswer": "B) Vectors (e.g., insects)"
+    },
+    {
+        "id": 94,
+        "question": "What stage is described as the pathogen entering the host and multiplying?",
+        "options": ["A) Transmission", "B) Invasion", "C) Pathogenesis", "D) Host Resistance"],
+        "correctAnswer": "B) Invasion"
+    },
+    {
+        "id": 95,
+        "question": "The process by which the microorganism injures the host, affecting health based on host cell damage and toxin production, is called what?",
+        "options": ["A) Invasion", "B) Pathogenesis", "C) Host Resistance", "D) Transmission"],
+        "correctAnswer": "B) Pathogenesis"
+    },
+    {
+        "id": 96,
+        "question": "The occurrence of disease ultimately depends on what?",
+        "options": ["A) Transmission", "B) Pathogenesis", "C) The host's resistance to the pathogen", "D) The incubation period"],
+        "correctAnswer": "C) The host's resistance to the pathogen"
+    },
+    {
+        "id": 97,
+        "question": "Which predisposing factor is exemplified by females being more prone to urinary tract infections?",
+        "options": ["A) Genetic Background", "B) Climate and Weather", "C) Age", "D) Gender"],
+        "correctAnswer": "D) Gender"
+    },
+    {
+        "id": 98,
+        "question": "What condition is mentioned as a predisposing factor that can provide resistance to malaria?",
+        "options": ["A) Sickle cell disease", "B) Obesity", "C) Chemotherapy", "D) Fatigue"],
+        "correctAnswer": "A) Sickle cell disease"
+    },
+    {
+        "id": 99,
+        "question": "Respiratory diseases often increase in winter due to closer indoor contact, which is an example of what predisposing factor?",
+        "options": ["A) Genetic Background", "B) Age", "C) Climate and Weather", "D) Occupation"],
+        "correctAnswer": "C) Climate and Weather"
+    },
+    {
+        "id": 100,
+        "question": "Which of the following is listed as a predisposing factor?",
+        "options": ["A) Pathogenesis", "B) Antigenic variants and drift", "C) Herd Immunity", "D) Reservoir of Infection"],
+        "correctAnswer": "B) Antigenic variants and drift"
+    },
+    {
+        "id": 101,
+        "question": "Which of the following is listed as a predisposing factor related to personal habits?",
+        "options": ["A) Chemotherapy", "B) Fatigue", "C) Preexisting illnesses", "D) All of the above"],
+        "correctAnswer": "D) All of the above"
+    },
+    {
+        "id": 102,
+        "question": "What is the first stage in the development of disease?",
+        "options": ["A) Prodromal Period", "B) Incubation Period", "C) Period of Illness", "D) Period of Decline"],
+        "correctAnswer": "B) Incubation Period"
+    },
+    {
+        "id": 103,
+        "question": "What is the second stage in the development of disease?",
+        "options": ["A) Incubation Period", "B) Prodromal Period", "C) Period of Illness", "D) Period of Convalescence"],
+        "correctAnswer": "B) Prodromal Period"
+    },
+    {
+        "id": 104,
+        "question": "What is the third stage in the development of disease, characterized by the most severe signs and symptoms?",
+        "options": ["A) Prodromal Period", "B) Period of Illness", "C) Period of Decline", "D) Period of Convalescence"],
+        "correctAnswer": "B) Period of Illness"
+    },
+    {
+        "id": 105,
+        "question": "What is the fourth stage in the development of disease?",
+        "options": ["A) Period of Illness", "B) Period of Decline", "C) Prodromal Period", "D) Incubation Period"],
+        "correctAnswer": "B) Period of Decline"
+    },
+    {
+        "id": 106,
+        "question": "What is the final stage in the development of disease?",
+        "options": ["A) Period of Illness", "B) Period of Decline", "C) Prodromal Period", "D) Period of Convalescence"],
+        "correctAnswer": "D) Period of Convalescence"
+    },
+    {
+        "id": 107,
+        "question": "The Incubation Period is the interval between initial infection and the appearance of what?",
+        "options": ["A) Full immunity", "B) Convalescence", "C) Signs/symptoms", "D) Pathogenesis"],
+        "correctAnswer": "C) Signs/symptoms"
+    },
+    {
+        "id": 108,
+        "question": "What factors determine the duration of the incubation period?",
+        "options": ["A) Microorganism, growth rate, infecting dose, and host resistance", "B) Gender and age", "C) Climate and weather", "D) Diet and occupation"],
+        "correctAnswer": "A) Microorganism, growth rate, infecting dose, and host resistance"
+    },
+    {
+        "id": 109,
+        "question": "The Prodromal Period is a short phase following incubation characterized by what type of symptoms (e.g., aches, malaise)?",
+        "options": ["A) Severe symptoms", "B) No symptoms", "C) Mild symptoms", "D) Specific symptoms"],
+        "correctAnswer": "C) Mild symptoms"
+    },
+    {
+        "id": 110,
+        "question": "What period is the most severe phase with overt signs (e.g., fever, chills, muscle pain)?",
+        "options": ["A) Incubation Period", "B) Prodromal Period", "C) Period of Illness", "D) Period of Decline"],
+        "correctAnswer": "C) Period of Illness"
+    },
+    {
+        "id": 111,
+        "question": "During the Period of Illness, what typically begins to overcome the pathogen?",
+        "options": ["A) Secondary infection", "B) Prodromal symptoms", "C) Immune response", "D) Convalescence"],
+        "correctAnswer": "C) Immune response"
+    },
+    {
+        "id": 112,
+        "question": "In the Period of Decline, the signs and symptoms subside, and what decreases?",
+        "options": ["A) Microbial antagonism", "B) Fever", "C) Host resistance", "D) Convalescence"],
+        "correctAnswer": "B) Fever"
+    },
+    {
+        "id": 113,
+        "question": "A patient is vulnerable to what during the Period of Decline?",
+        "options": ["A) Primary infection", "B) Recovery", "C) Secondary infections", "D) Latent disease"],
+        "correctAnswer": "C) Secondary infections"
+    },
+    {
+        "id": 114,
+        "question": "What is the recovery phase where strength is regained, and the body returns to its pre-disease state?",
+        "options": ["A) Period of Illness", "B) Period of Decline", "C) Period of Convalescence", "D) Prodromal Period"],
+        "correctAnswer": "C) Period of Convalescence"
+    },
+    {
+        "id": 115,
+        "question": "A continual source of pathogens that provides conditions for survival, multiplication, and transmission is called what?",
+        "options": ["A) Vector", "B) Fomite", "C) Reservoir", "D) Vehicle"],
+        "correctAnswer": "C) Reservoir"
+    },
+    {
+        "id": 116,
+        "question": "What are the two types of reservoirs of infection?",
+        "options": ["A) Air and water", "B) Living organisms or nonliving objects", "C) Human and animal", "D) Acute and chronic"],
+        "correctAnswer": "B) Living organisms or nonliving objects"
+    },
+    {
+        "id": 117,
+        "question": "What is the primary reservoir for human diseases, where many individuals harbor pathogens?",
+        "options": ["A) Animal Body", "B) Nonliving objects", "C) Human Body", "D) Soil"],
+        "correctAnswer": "C) Human Body"
+    },
+    {
+        "id": 118,
+        "question": "Individuals who transmit pathogens without showing signs of illness are called what?",
+        "options": ["A) Vectors", "B) Carriers", "C) Fomites", "D) Hosts"],
+        "correctAnswer": "B) Carriers"
+    },
+    {
+        "id": 119,
+        "question": "Who was a famous carrier of typhoid fever?",
+        "options": ["A) Florence Nightingale", "B) John Snow", "C) Mary Mallon (Typhoid Mary)", "D) Ignaz Semmelweis"],
+        "correctAnswer": "C) Mary Mallon (Typhoid Mary)"
+    },
+    {
+        "id": 120,
+        "question": "Mary Mallon was the first person in the United States identified as an asymptomatic carrier of which pathogenic bacteria?",
+        "options": ["A) Vibrio cholerae", "B) Bordetella pertussis", "C) Mycobacterium tuberculosis", "D) Salmonella typhi"],
+        "correctAnswer": "D) Salmonella typhi"
+    },
+    {
+        "id": 121,
+        "question": "Carriers may harbor diseases during symptom-free stages, such as during incubation or what other period?",
+        "options": ["A) Illness", "B) Decline", "C) Convalescence", "D) Prodromal"],
+        "correctAnswer": "C) Convalescence"
+    },
+    {
+        "id": 122,
+        "question": "Which disease is listed as one that can be spread by human carriers?",
+        "options": ["A) Tetanus", "B) Rabies", "C) Amebic dysentery", "D) Ringworm"],
+        "correctAnswer": "C) Amebic dysentery"
+    },
+    {
+        "id": 123,
+        "question": "Diseases that primarily occur in animals but can be transmitted to humans (e.g., rabies, Lyme disease) are called what?",
+        "options": ["A) Zoonoses", "B) Noncommunicable Diseases", "C) Vector-borne Diseases", "D) Human diseases"],
+        "correctAnswer": "A) Zoonoses"
+    },
+    {
+        "id": 124,
+        "question": "What is one way zoonoses can be transmitted from animal reservoirs to humans?",
+        "options": ["A) Direct contact with infected animals", "B) Indirect contact with fomites", "C) Droplet transmission", "D) Foodborne transmission only"],
+        "correctAnswer": "A) Direct contact with infected animals"
+    },
+    {
+        "id": 125,
+        "question": "What type of vector is listed as a transmission route for zoonoses?",
+        "options": ["A) Fomite vectors", "B) Airborne vectors", "C) Arthropod vectors (insects and ticks)", "D) Waterborne vectors"],
+        "correctAnswer": "C) Arthropod vectors (insects and ticks)"
+    },
+    {
+        "id": 126,
+        "question": "What is the causative agent for Rabies?",
+        "options": ["A) Influenzavirus", "B) Lyssavirus", "C) Flavivirus", "D) Hantavirus"],
+        "correctAnswer": "B) Lyssavirus"
+    },
+    {
+        "id": 127,
+        "question": "What is the reservoir for Anthrax?",
+        "options": ["A) Swine, birds", "B) Domestic livestock", "C) Bats, skunks, foxes", "D) Rodents (primarily deer mice)"],
+        "correctAnswer": "B) Domestic livestock"
+    },
+    {
+        "id": 128,
+        "question": "Lyme disease is transmitted by tick bites, and its reservoir is what type of animal?",
+        "options": ["A) Domestic livestock", "B) Domestic cats", "C) Field mice", "D) Poultry, reptiles"],
+        "correctAnswer": "C) Field mice"
+    },
+    {
+        "id": 129,
+        "question": "What is the causative agent for Ringworm?",
+        "options": ["A) Plasmodium spp.", "B) Toxoplasma gondii", "C) Trichophyton (fungus)", "D) Taenia solium"],
+        "correctAnswer": "C) Trichophyton (fungus)"
+    },
+    {
+        "id": 130,
+        "question": "What is the reservoir for Toxoplasmosis?",
+        "options": ["A) Pigs, bears", "B) Monkeys", "C) Cats and other mammals", "D) Rodents"],
+        "correctAnswer": "C) Cats and other mammals"
+    },
+    {
+        "id": 131,
+        "question": "What disease is transmitted by ingestion of undercooked contaminated pork?",
+        "options": ["A) Salmonellosis", "B) Tapeworm (pork)", "C) Brucellosis", "D) Cat-scratch disease"],
+        "correctAnswer": "B) Tapeworm (pork)"
+    },
+    {
+        "id": 132,
+        "question": "What nonliving reservoir contains fungi causing mycoses (e.g., ringworm)?",
+        "options": ["A) Water", "B) Food Sources", "C) Air", "D) Soil"],
+        "correctAnswer": "D) Soil"
+    },
+    {
+        "id": 133,
+        "question": "Which bacteria that causes tetanus is found in soil enriched with animal feces?",
+        "options": ["A) Clostridium botulinum", "B) Clostridium tetani", "C) Vibrio cholerae", "D) Salmonella typhi"],
+        "correctAnswer": "B) Clostridium tetani"
+    },
+    {
+        "id": 134,
+        "question": "Which gastrointestinal pathogen is transmitted via contaminated water and causes cholera?",
+        "options": ["A) Salmonella typhi", "B) Cryptosporidium", "C) Vibrio cholerae", "D) Clostridium tetani"],
+        "correctAnswer": "C) Vibrio cholerae"
+    },
+    {
+        "id": 135,
+        "question": "Which pathogen, transmitted via contaminated water, causes diarrhea?",
+        "options": ["A) Cryptosporidium", "B) Vibrio cholerae", "C) Salmonella typhi", "D) Clostridium botulinum"],
+        "correctAnswer": "A) Cryptosporidium"
+    },
+    {
+        "id": 136,
+        "question": "What is a nonliving reservoir of infection that can harbor diseases such as trichinellosis and salmonellosis if improperly prepared or stored?",
+        "options": ["A) Soil", "B) Water", "C) Air", "D) Food Sources"],
+        "correctAnswer": "D) Food Sources"
+    },
+    {
+        "id": 137,
+        "question": "What are the three principal routes of disease transmission from reservoirs to susceptible hosts?",
+        "options": ["A) Direct, indirect, and droplet", "B) Contact, vehicles, and vectors", "C) Airborne, waterborne, and foodborne", "D) Local, systemic, and focal"],
+        "correctAnswer": "B) Contact, vehicles, and vectors"
+    },
+    {
+        "id": 138,
+        "question": "What type of contact transmission involves physical contact between an infected person and a susceptible host (e.g., touching, kissing)?",
+        "options": ["A) Indirect Contact Transmission", "B) Direct Contact Transmission", "C) Droplet Transmission", "D) Vehicle Transmission"],
+        "correctAnswer": "B) Direct Contact Transmission"
+    },
+    {
+        "id": 139,
+        "question": "Diseases transmitted by direct contact include viral respiratory infections (common cold, influenza) and what type of infections?",
+        "options": ["A) Waterborne", "B) Staphylococcal infections", "C) Airborne", "D) Foodborne"],
+        "correctAnswer": "B) Staphylococcal infections"
+    },
+    {
+        "id": 140,
+        "question": "What are the nonliving objects through which indirect contact transmission occurs called?",
+        "options": ["A) Vectors", "B) Fomites", "C) Vehicles", "D) Reservoirs"],
+        "correctAnswer": "B) Fomites"
+    },
+    {
+        "id": 141,
+        "question": "Transmission of AIDS and hepatitis B via contaminated syringes is an example of what type of transmission?",
+        "options": ["A) Direct contact", "B) Droplet", "C) Indirect contact", "D) Airborne"],
+        "correctAnswer": "C) Indirect contact"
+    },
+    {
+        "id": 142,
+        "question": "What type of transmission involves the spread of pathogens in mucus droplets that travel short distances (less than 1 meter)?",
+        "options": ["A) Indirect Contact Transmission", "B) Vehicle Transmission", "C) Droplet Transmission", "D) Airborne Transmission"],
+        "correctAnswer": "C) Droplet Transmission"
+    },
+    {
+        "id": 143,
+        "question": "Droplet transmission commonly occurs through coughing, sneezing, or what other action?",
+        "options": ["A) Touching", "B) Feeding", "C) Talking", "D) Arthropod bites"],
+        "correctAnswer": "C) Talking"
+    },
+    {
+        "id": 144,
+        "question": "What type of transmission involves the spread of agents by droplet nuclei in dust that travel more than 1 meter?",
+        "options": ["A) Droplet Transmission", "B) Waterborne Transmission", "C) Foodborne Transmission", "D) Airborne Transmission"],
+        "correctAnswer": "D) Airborne Transmission"
+    },
+    {
+        "id": 145,
+        "question": "Which disease is spread by airborne transmission?",
+        "options": ["A) Cholera", "B) Leptospirosis", "C) Measles and tuberculosis", "D) Pertussis"],
+        "correctAnswer": "C) Measles and tuberculosis"
+    },
+    {
+        "id": 146,
+        "question": "Pathogens spread through contaminated water (often from sewage) is an example of what type of transmission?",
+        "options": ["A) Airborne Transmission", "B) Waterborne Transmission", "C) Foodborne Transmission", "D) Droplet Transmission"],
+        "correctAnswer": "B) Waterborne Transmission"
+    },
+    {
+        "id": 147,
+        "question": "What is one disease transmitted by waterborne transmission?",
+        "options": ["A) Influenza", "B) Leptospirosis", "C) Tetanus", "D) Measles"],
+        "correctAnswer": "B) Leptospirosis"
+    },
+    {
+        "id": "148",
+        "question": "What type of transmission involves pathogens transmitted through improperly prepared or stored foods?",
+        "options": ["A) Airborne Transmission", "B) Waterborne Transmission", "C) Foodborne Transmission", "D) Vector Transmission"],
+        "correctAnswer": "C) Foodborne Transmission"
+    },
+    {
+        "id": 149,
+        "question": "What is a common issue leading to foodborne transmission?",
+        "options": ["A) Droplet nuclei", "B) Contaminated syringes", "C) Cross-contamination from raw foods to ready-to-eat foods", "D) Arthropod bites"],
+        "correctAnswer": "C) Cross-contamination from raw foods to ready-to-eat foods"
+    },
+    {
+        "id": 150,
+        "question": "What are arthropods that carry pathogens from one host to another called?",
+        "options": ["A) Fomites", "B) Vehicles", "C) Carriers", "D) Vectors"],
+        "correctAnswer": "D) Vectors"
+    },
+    {
+        "id": 151,
+        "question": "What type of vector transmission involves the passive transport of pathogens on the vector's body parts (e.g., houseflies)?",
+        "options": ["A) Biological Transmission", "B) Vehicle Transmission", "C) Mechanical Transmission", "D) Indirect Contact Transmission"],
+        "correctAnswer": "C) Mechanical Transmission"
+    },
+    {
+        "id": 152,
+        "question": "What type of vector transmission is an active process where the vector bites an infected host, and the pathogens reproduce in the vector before being transmitted to another host?",
+        "options": ["A) Mechanical Transmission", "B) Biological Transmission", "C) Droplet Transmission", "D) Foodborne Transmission"],
+        "correctAnswer": "B) Biological Transmission"
+    },
+    {
+        "id": 153,
+        "question": "What disease is given as an example of biological transmission via mosquito bites?",
+        "options": ["A) Plague", "B) Yellow fever", "C) Malaria", "D) Lyme disease"],
+        "correctAnswer": "C) Malaria"
+    },
+    {
+        "id": 154,
+        "question": "What is the arthropod vector for Malaria?",
+        "options": ["A) Glossina (tsetse fly)", "B) Aedes (mosquito)", "C) Anopheles (mosquito)", "D) Triatoma (kissing bug)"],
+        "correctAnswer": "C) Anopheles (mosquito)"
+    },
+    {
+        "id": 155,
+        "question": "What is the causative agent for Chagas' disease?",
+        "options": ["A) Plasmodium spp.", "B) Trypanosoma brucei gambiense", "C) T. cruzi (protozoan)", "D) Rickettsia prowazekii"],
+        "correctAnswer": "C) T. cruzi (protozoan)"
+    },
+    {
+        "id": 156,
+        "question": "The arthropod vector for Epidemic typhus is what?",
+        "options": ["A) Ixodes spp. (tick)", "B) Pediculus humanus (louse)", "C) Xenopsylla cheopis (rat flea)", "D) Dermacentor andersoni (tick)"],
+        "correctAnswer": "B) Pediculus humanus (louse)"
+    },
+    {
+        "id": 157,
+        "question": "What are infections acquired by patients while receiving treatment for other conditions in healthcare facilities called?",
+        "options": ["A) Opportunistic Infections", "B) Zoonoses", "C) Emerging Infectious Diseases (EIDs)", "D) Healthcare-Associated Infections (HAIs)"],
+        "correctAnswer": "D) Healthcare-Associated Infections (HAIs)"
+    },
+    {
+        "id": 158,
+        "question": "Approximately how many hospital patients in the U.S. have at least one HAI on any given day?",
+        "options": ["A) 1 in 5", "B) 1 in 10", "C) 1 in 25", "D) 1 in 50"],
+        "correctAnswer": "C) 1 in 25"
+    },
+    {
+        "id": 159,
+        "question": "About how many people contract HAls annually in the U.S.?",
+        "options": ["A) 500,000", "B) 1 million", "C) 2 million", "D) 5 million"],
+        "correctAnswer": "C) 2 million"
+    },
+    {
+        "id": 160,
+        "question": "The rate of HAls has increased by what percentage over the last 20 years?",
+        "options": ["A) 10%", "B) 20%", "C) 36%", "D) 50%"],
+        "correctAnswer": "C) 36%"
+    },
+    {
+        "id": 161,
+        "question": "What are the three factors that contribute to HAls, as illustrated in the Venn diagram?",
+        "options": ["A) Bacteria, viruses, fungi", "B) Acute, chronic, latent", "C) Microorganisms in healthcare environment, compromised host, chain of transmission", "D) Local, systemic, focal infection"],
+        "correctAnswer": "C) Microorganisms in healthcare environment, compromised host, chain of transmission"
+    },
+    {
+        "id": 162,
+        "question": "Hospitals serve as reservoirs for various pathogens, particularly what type of microbes?",
+        "options": ["A) Non-pathogenic", "B) Opportunistic", "C) Only commensal", "D) Only aerobic"],
+        "correctAnswer": "B) Opportunistic"
+    },
+    {
+        "id": 163,
+        "question": "Which antibiotic-resistant bacteria is now a leading cause of HAls?",
+        "options": ["A) Staphylococcus aureus", "B) Escherichia coli", "C) Clostridium difficile", "D) Pseudomonas aeruginosa"],
+        "correctAnswer": "C) Clostridium difficile"
+    },
+    {
+        "id": 164,
+        "question": "What mechanisms contribute to the difficulty in controlling certain pathogens in hospitals?",
+        "options": ["A) Cilia", "B) Mucus", "C) R factors (Resistance mechanisms)", "D) Low pH"],
+        "correctAnswer": "C) R factors (Resistance mechanisms)"
+    },
+    {
+        "id": 165,
+        "question": "A compromised host has weakened defenses due to what?",
+        "options": ["A) Exercise", "B) Vaccination", "C) Disease, therapy, or trauma", "D) Hand hygiene"],
+        "correctAnswer": "C) Disease, therapy, or trauma"
+    },
+    {
+        "id": 166,
+        "question": "What type of procedures and devices increase susceptibility to infections in a compromised host?",
+        "options": ["A) Invasive procedures and devices (e.g., catheters, ventilators)", "B) Non-surgical procedures", "C) Diagnostic tests", "D) Simple check-ups"],
+        "correctAnswer": "A) Invasive procedures and devices (e.g., catheters, ventilators)"
+    },
+    {
+        "id": 167,
+        "question": "Which route of HAI transmission occurs from healthcare staff to patients or between patients?",
+        "options": ["A) Indirect Contact", "B) Airborne Transmission", "C) Direct Contact", "D) Vehicle Transmission"],
+        "correctAnswer": "C) Direct Contact"
+    },
+    {
+        "id": 168,
+        "question": "Indirect contact transmission in HAls occurs through fomites (e.g., medical equipment) and what other means via ventilation systems?",
+        "options": ["A) Direct contact", "B) Airborne transmission", "C) Droplet transmission (short distance)", "D) Biological transmission"],
+        "correctAnswer": "B) Airborne transmission"
+    },
+    {
+        "id": 169,
+        "question": "What is the most common infection type caused by Coagulase-negative staphylococci in HAls?",
+        "options": ["A) Surgical wound", "B) Urinary tract infections", "C) Bloodstream", "D) Diarrhea"],
+        "correctAnswer": "C) Bloodstream"
+    },
+    {
+        "id": 170,
+        "question": "What percentage of Staphylococcus aureus involved in HAls is resistant to antibiotics?",
+        "options": ["A) 11%", "B) 16%", "C) 55%", "D) 83%"],
+        "correctAnswer": "C) 55%"
+    },
+    {
+        "id": 171,
+        "question": "Which microorganism is the most common cause of Urinary tract infections in HAls, accounting for 12% of total infections?",
+        "options": ["A) Candida spp.", "B) Enterococcus spp.", "C) Escherichia coli", "D) Klebsiella pneumoniae"],
+        "correctAnswer": "C) Escherichia coli"
+    },
+    {
+        "id": 172,
+        "question": "What percentage of Acinetobacter baumannii involved in HAls is resistant to antibiotics?",
+        "options": ["A) 8%", "B) 29%", "C) 38%", "D) 68%"],
+        "correctAnswer": "D) 68%"
+    },
+    {
+        "id": 173,
+        "question": "What are the precautions designed to reduce pathogen transmission in healthcare settings and applied to all patients?",
+        "options": ["A) Transmission-Based Precautions", "B) Airborne Precautions", "C) Universal Precautions (Standard Precautions)", "D) Contact Precautions"],
+        "correctAnswer": "C) Universal Precautions (Standard Precautions)"
+    },
+    {
+        "id": 174,
+        "question": "Which category of Transmission-Based Precautions is used for infections spread through respiratory droplets over short distances (e.g., influenza)?",
+        "options": ["A) Contact Precautions", "B) Droplet Precautions", "C) Airborne Precautions", "D) Standard Precautions"],
+        "correctAnswer": "B) Droplet Precautions"
+    },
+    {
+        "id": 175,
+        "question": "What category of Transmission-Based Precautions is used for infections spread via droplet nuclei over long distances (e.g., tuberculosis)?",
+        "options": ["A) Contact Precautions", "B) Droplet Precautions", "C) Airborne Precautions", "D) Standard Precautions"],
+        "correctAnswer": "C) Airborne Precautions"
+    },
+    {
+        "id": 176,
+        "question": "What is the most crucial method for preventing infection spread, despite often inadequate compliance among healthcare workers?",
+        "options": ["A) Disinfecting bathing tubs", "B) Proper sterilization", "C) Handwashing (Hand Hygiene)", "D) Judicious use of antibiotics"],
+        "correctAnswer": "C) Handwashing (Hand Hygiene)"
+    },
+    {
+        "id": 177,
+        "question": "Hospitals should have what to monitor and address HAI sources and implement effective control measures?",
+        "options": ["A) A chief physician", "B) An infectious disease doctor", "C) Infection control committees", "D) A supply of antibiotics"],
+        "correctAnswer": "C) Infection control committees"
+    },
+    {
+        "id": 178,
+        "question": "Diseases that are new, changing, showing increased incidence, or have the potential to increase in the near future are called what?",
+        "options": ["A) Healthcare-Associated Infections (HAIs)", "B) Chronic Diseases", "C) Latent Diseases", "D) Emerging Infectious Diseases (EIDs)"],
+        "correctAnswer": "D) Emerging Infectious Diseases (EIDs)"
+    },
+    {
+        "id": 179,
+        "question": "Approximately what percentage of EIDs are zoonotic?",
+        "options": ["A) 25%", "B) 50%", "C) 75%", "D) 90%"],
+        "correctAnswer": "C) 75%"
+    },
+    {
+        "id": 180,
+        "question": "EIDs are primarily of what origin and often vector-borne?",
+        "options": ["A) Bacterial", "B) Fungal", "C) Protozoan", "D) Viral"],
+        "correctAnswer": "D) Viral"
+    },
+    {
+        "id": 181,
+        "question": "What bacterial EID emerged in 1982 and causes hemorrhagic diarrhea?",
+        "options": ["A) Clostridium difficile", "B) Escherichia coli O157:H7", "C) Mycobacterium ulcerans", "D) Bordetella pertussis"],
+        "correctAnswer": "B) Escherichia coli O157:H7"
+    },
+    {
+        "id": 182,
+        "question": "What fungal EID emerged in 2017 and causes systemic infection?",
+        "options": ["A) Pneumocystis jirovecii", "B) Candida auris", "C) Trichophyton Microsporum", "D) Malassezia"],
+        "correctAnswer": "B) Candida auris"
+    },
+    {
+        "id": 183,
+        "question": "Which viral EID emerged in 2007 and causes Congenital microcephaly?",
+        "options": ["A) Chikungunya virus", "B) Middle East respiratory syndrome coronavirus (MERS-CoV)", "C) Zika virus disease", "D) West Nile virus"],
+        "correctAnswer": "C) Zika virus disease"
+    },
+    {
+        "id": 184,
+        "question": "What EID emerged in 1996 and is caused by a prion agent, resulting in \"Mad cow disease\"?",
+        "options": ["A) Dengue virus", "B) HIV", "C) Bovine spongiform encephalitis agent", "D) Ebola virus"],
+        "correctAnswer": "C) Bovine spongiform encephalitis agent"
+    },
+    {
+        "id": 185,
+        "question": "What can lead to new strains of pathogens, such as E. coli O157:H7 and avian influenza H5N1?",
+        "options": ["A) Pesticide use", "B) Global warming", "C) Genetic recombination", "D) Animal control measures"],
+        "correctAnswer": "C) Genetic recombination"
+    },
+    {
+        "id": 186,
+        "question": "The evolution of existing microorganisms, creating new serovars (e.g., Vibrio cholerae 0139), is a factor contributing to EIDs, referred to as what?",
+        "options": ["A) New Strains", "B) New Serovars", "C) Ecological Changes", "D) Bioterrorism"],
+        "correctAnswer": "B) New Serovars"
+    },
+    {
+        "id": 187,
+        "question": "What encourages resistant populations of microbes and vectors (e.g., mosquitoes)?",
+        "options": ["A) Global warming", "B) Modern transportation", "C) Antibiotic and Pesticide Use (Overuse)", "D) Public health failures"],
+        "correctAnswer": "C) Antibiotic and Pesticide Use (Overuse)"
+    },
+    {
+        "id": 188,
+        "question": "Changes in climate that may expand the distribution of reservoirs and vectors (e.g., malaria, Hantavirus pulmonary syndrome) are related to what factor?",
+        "options": ["A) New Strains", "B) Global Warming", "C) Ecological Changes", "D) Transportation"],
+        "correctAnswer": "B) Global Warming"
+    },
+    {
+        "id": 189,
+        "question": "What factor allows known diseases to spread to new areas quickly due to travel (e.g., Zika virus, dengue)?",
+        "options": ["A) Ecological Changes", "B) Modern Transportation", "C) Insect Vectors", "D) Public Health Failures"],
+        "correctAnswer": "B) Modern Transportation"
+    },
+    {
+        "id": 190,
+        "question": "The transport of Aedes aegypti (a vector) is a way in which what factor can introduce infections?",
+        "options": ["A) Global Warming", "B) Modern Transportation", "C) Insect Vectors", "D) Animal Control Measures"],
+        "correctAnswer": "C) Insect Vectors"
+    },
+    {
+        "id": 191,
+        "question": "Natural disasters or human activity leading to increased incidence of previously unrecognized infections (e.g., coccidioidomycosis after earthquakes) is an example of what factor?",
+        "options": ["A) New Serovars", "B) Ecological Changes", "C) Global Warming", "D) Bioterrorism"],
+        "correctAnswer": "B) Ecological Changes"
+    },
+    {
+        "id": 192,
+        "question": "Changes in animal populations (e.g., increase in Lyme disease due to rising deer populations) are related to what factor?",
+        "options": ["A) Global Warming", "B) Public Health Failures", "C) Animal Control Measures", "D) New Strains"],
+        "correctAnswer": "C) Animal Control Measures"
+    },
+    {
+        "id": 193,
+        "question": "Lapses in vaccination or health measures (e.g., diphtheria epidemic in the former Soviet Union) are examples of what factor contributing to EIDs?",
+        "options": ["A) Bioterrorism", "B) Global Warming", "C) Public Health Failures", "D) Ecological Changes"],
+        "correctAnswer": "C) Public Health Failures"
+    },
+    {
+        "id": 194,
+        "question": "The intentional release of pathogens that can create new health threats is called what?",
+        "options": ["A) New Strains", "B) Bioterrorism", "C) Ecological Change", "D) Public Health Failure"],
+        "correctAnswer": "B) Bioterrorism"
+    },
+    {
+        "id": 195,
+        "question": "Which organization prioritizes prompt detection and investigation of emerging pathogens?",
+        "options": ["A) CDC", "B) NIH", "C) WHO", "D) All of the above"],
+        "correctAnswer": "D) All of the above"
+    },
+    {
+        "id": 196,
+        "question": "What is the study of when and where diseases occur, how they are transmitted in populations, and the factors influencing their spread?",
+        "options": ["A) Pathology", "B) Etiology", "C) Epidemiology", "D) Pathogenesis"],
+        "correctAnswer": "C) Epidemiology"
+    },
+    {
+        "id": 197,
+        "question": "Who investigated cholera outbreaks in London, identifying contaminated water from the Broad Street pump as the source?",
+        "options": ["A) Ignaz Semmelweis", "B) Florence Nightingale", "C) John Snow", "D) Robert Koch"],
+        "correctAnswer": "C) John Snow"
+    },
+    {
+        "id": 198,
+        "question": "Who reduced maternal deaths from puerperal sepsis by implementing handwashing protocols among medical students?",
+        "options": ["A) John Snow", "B) Ignaz Semmelweis", "C) Florence Nightingale", "D) Robert Koch"],
+        "correctAnswer": "B) Ignaz Semmelweis"
+    },
+    {
+        "id": 199,
+        "question": "Who documented the impact of unsanitary conditions on soldiers' health, leading to significant reforms in military healthcare?",
+        "options": ["A) Ignaz Semmelweis", "B) John Snow", "C) Florence Nightingale", "D) Robert Koch"],
+        "correctAnswer": "C) Florence Nightingale"
+    },
+    {
+        "id": 200,
+        "question": "Epidemiologists analyze factors affecting affected populations, such as age, sex, and what other socioeconomic status indicator?",
+        "options": ["A) Occupation", "B) Genetic Background", "C) Diet", "D) Socioeconomic status"],
+        "correctAnswer": "D) Socioeconomic status"
+    },
+    {
+        "id": 201,
+        "question": "Epidemiologists assess transmission routes and seasonal patterns to inform what?",
+        "options": ["A) Clinical trials", "B) Public health strategies", "C) Drug development", "D) Disease diagnosis"],
+        "correctAnswer": "B) Public health strategies"
+    },
+    {
+        "id": 202,
+        "question": "Which type of epidemiological investigation collects data on disease occurrence to identify patterns and sources?",
+        "options": ["A) Analytical Epidemiology", "B) Descriptive Epidemiology", "C) Experimental Epidemiology", "D) Etiology Study"],
+        "correctAnswer": "B) Descriptive Epidemiology"
+    },
+    {
+        "id": 203,
+        "question": "Descriptive Epidemiology is typically what, meaning it analyzes past events (e.g., Snow's cholera investigation)?",
+        "options": ["A) Prospective", "B) Experimental", "C) Retrospective", "D) Clinical"],
+        "correctAnswer": "C) Retrospective"
+    },
+    {
+        "id": 204,
+        "question": "Which type of epidemiological investigation investigates probable causes of diseases using case-control and cohort methods?",
+        "options": ["A) Descriptive Epidemiology", "B) Analytical Epidemiology", "C) Experimental Epidemiology", "D) Symptom analysis"],
+        "correctAnswer": "B) Analytical Epidemiology"
+    },
+    {
+        "id": 205,
+        "question": "What is compared in a case-control study?",
+        "options": ["A) Groups with and without exposure", "B) Affected individuals with healthy controls", "C) Different vaccines", "D) Disease occurrence over time"],
+        "correctAnswer": "B) Affected individuals with healthy controls"
+    },
+    {
+        "id": 206,
+        "question": "What is compared in a cohort study?",
+        "options": ["A) Affected individuals with healthy controls", "B) Groups with and without exposure to a potential risk factor", "C) Two different treatment groups", "D) Acute vs. chronic disease"],
+        "correctAnswer": "B) Groups with and without exposure to a potential risk factor"
+    },
+    {
+        "id": 207,
+        "question": "Which type of epidemiological investigation tests hypotheses through controlled experiments (e.g., clinical trials)?",
+        "options": ["A) Descriptive Epidemiology", "B) Analytical Epidemiology", "C) Experimental Epidemiology", "D) Observational study"],
+        "correctAnswer": "C) Experimental Epidemiology"
+    },
+    {
+        "id": 208,
+        "question": "Semmelweis's handwashing study is a classic example of what type of epidemiological investigation?",
+        "options": ["A) Descriptive Epidemiology", "B) Analytical Epidemiology", "C) Experimental Epidemiology", "D) Cohort study"],
+        "correctAnswer": "C) Experimental Epidemiology"
+    },
+    {
+        "id": 209,
+        "question": "What is the mandatory reporting of specified diseases by healthcare workers to health authorities called?",
+        "options": ["A) Diagnosis", "B) Symptom reporting", "C) Case Reporting", "D) Surveillance"],
+        "correctAnswer": "C) Case Reporting"
+    },
+    {
+        "id": 210,
+        "question": "Case reporting provides data on disease incidence and prevalence, aiding in what?",
+        "options": ["A) Treatment protocol development", "B) Outbreak detection and response", "C) Koch's postulates", "D) Identifying EIDs only"],
+        "correctAnswer": "B) Outbreak detection and response"
+    },
+    {
+        "id": 211,
+        "question": "Notifiable infectious diseases help monitor what type of threats?",
+        "options": ["A) Chronic", "B) Genetic", "C) Emerging", "D) Degenerative"],
+        "correctAnswer": "C) Emerging"
+    },
+    {
+        "id": 212,
+        "question": "What U.S. public health agency is a key source of epidemiological information?",
+        "options": ["A) WHO", "B) NIH", "C) CDC", "D) FDA"],
+        "correctAnswer": "C) CDC"
+    },
+    {
+        "id": 213,
+        "question": "What is the publication of the CDC that includes data on disease incidence, mortality rates, and recommendations for public health practices?",
+        "options": ["A) Journal of Epidemiology", "B) The New England Journal of Medicine", "C) Morbidity and Mortality Weekly Report (MMWR)", "D) Disease and Epidemiology Report"],
+        "correctAnswer": "C) Morbidity and Mortality Weekly Report (MMWR)"
+    },
+    {
+        "id": 214,
+        "question": "The number of people affected by a disease in a specific time period relative to the total population is called what?",
+        "options": ["A) Mortality Rate", "B) Incidence", "C) Prevalence", "D) Morbidity Rate"],
+        "correctAnswer": "D) Morbidity Rate"
+    },
+    {
+        "id": 215,
+        "question": "The number of deaths from a disease in a specific time period relative to the total population is called what?",
+        "options": ["A) Morbidity Rate", "B) Incidence", "C) Mortality Rate", "D) Prevalence"],
+        "correctAnswer": "C) Mortality Rate"
+    },
+    {
+        "id": 216,
+        "question": "Which disease is listed as a Notifiable Infectious Disease in 2017?",
+        "options": ["A) Cancer", "B) Osteoarthritis", "C) Hemophilia", "D) Anthrax"],
+        "correctAnswer": "D) Anthrax"
+    },
+    {
+        "id": 217,
+        "question": "Which viral disease is listed as a Notifiable Infectious Disease in 2017?",
+        "options": ["A) HIV infection", "B) Common cold", "C) Chronic fatigue syndrome", "D) Subacute sclerosing panencephalitis"],
+        "correctAnswer": "A) HIV infection"
+    },
+    {
+        "id": 218,
+        "question": "Which protozoan disease is listed as a Notifiable Infectious Disease in 2017?",
+        "options": ["A) Congenital syphilis", "B) Giardiasis", "C) Haemophilus influenzae, invasive disease", "D) Listeriosis"],
+        "correctAnswer": "B) Giardiasis"
+    },
+    {
+        "id": 219,
+        "question": "What bacterial infection, besides Anthrax, is listed as a Notifiable Infectious Disease in 2017?",
+        "options": ["A) Rabies", "B) Yellow Fever", "C) Botulism", "D) Measles"],
+        "correctAnswer": "C) Botulism"
+    },
+    {
+        "id": 220,
+        "question": "Which disease is listed under Notifiable Infectious Diseases in 2017 as one of the forms of a viral infection?",
+        "options": ["A) Varicella", "B) Ringworm", "C) Toxoplasmosis", "D) Trichinellosis"],
+        "correctAnswer": "A) Varicella"
+    },
+    {
+        "id": 221,
+        "question": "Which condition is listed in the table of Notifiable Infectious Diseases in 2017 related to E. coli?",
+        "options": ["A) Hemolytic uremic syndrome, post-diarrheal", "B) Plague", "C) Psittacosis", "D) Tetanus"],
+        "correctAnswer": "A) Hemolytic uremic syndrome, post-diarrheal"
+    },
+    {
+        "id": 222,
+        "question": "Which disease of the nervous system is listed under Notifiable Infectious Diseases in 2017?",
+        "options": ["A) Tuberculosis", "B) Malaria", "C) Meningococcal disease", "D) Mumps"],
+        "correctAnswer": "C) Meningococcal disease"
+    },
+    {
+        "id": 223,
+        "question": "What sexually transmitted disease is listed in the table of Notifiable Infectious Diseases in 2017?",
+        "options": ["A) Influenza-associated pediatric mortality", "B) Gonorrhea", "C) Q fever", "D) Rabies, animal or human"],
+        "correctAnswer": "B) Gonorrhea"
+    },
+    {
+        "id": 224,
+        "question": "What is a type of Streptococcal infection listed in the Notifiable Infectious Diseases table for 2017?",
+        "options": ["A) Toxic shock syndrome, streptococcal", "B) Typhoid fever", "C) Vancomycin-intermediate Staphylococcus aureus (VISA)", "D) Yellow fever"],
+        "correctAnswer": "A) Toxic shock syndrome, streptococcal"
+    },
+    {
+        "id": 225,
+        "question": "What disease caused by Rickettsia is listed in the Notifiable Infectious Diseases table for 2017?",
+        "options": ["A) Salmonella", "B) Rocky Mountain Spotted Fever", "C) Shiga toxin-producing E. coli", "D) Smallpox"],
+        "correctAnswer": "B) Rocky Mountain Spotted Fever"
+    },
+    {
+        "id": 226,
+        "question": "What is a disease caused by Chlamydia listed as a Notifiable Infectious Disease in 2017?",
+        "options": ["A) Shigellosis", "B) Syphilis", "C) Chlamydia trachomatis infection", "D) Tetanus"],
+        "correctAnswer": "C) Chlamydia trachomatis infection"
+    },
+    {
+        "id": 227,
+        "question": "Which disease of the respiratory system is listed in the Notifiable Infectious Diseases table for 2017?",
+        "options": ["A) Tularemia", "B) Pertussis (whooping cough)", "C) Vibrosis", "D) Viral Hemorrhagic Fever"],
+        "correctAnswer": "B) Pertussis (whooping cough)"
+    },
+    {
+        "id": 228,
+        "question": "What bacterium, which can cause urinary tract infections, is listed as having antibiotic resistance forms (VISA and VRSA) in the Notifiable Infectious Diseases table?",
+        "options": ["A) Staphylococcus aureus", "B) Streptococcus pyogenes", "C) Elizabethkingia anophelis", "D) Enterobacter spp."],
+        "correctAnswer": "A) Staphylococcus aureus"
+    },
+    {
+        "id": 229,
+        "question": "What condition is listed in the Notifiable Infectious Diseases table for 2017 that can be caused by the Zika virus?",
+        "options": ["A) Congenital microcephaly", "B) Invasive pneumococcal disease", "C) Legionellosis", "D) Leptospirosis"],
+        "correctAnswer": "A) Congenital microcephaly"
+    },
+    {
+        "id": 230,
+        "question": "What disease is listed under Notifiable Infectious Diseases in 2017 that is caused by a protozoan and transmitted by a mosquito?",
+        "options": ["A) Lyme disease", "B) Malaria", "C) Measles", "D) Mumps"],
+        "correctAnswer": "B) Malaria"
+    },
+    {
+        "id": 231,
+        "question": "What disease is listed under Notifiable Infectious Diseases in 2017 that is characterized by acute respiratory distress?",
+        "options": ["A) Severe acute respiratory syndrome-associated coronavirus disease (SARS)", "B) Rubella and congenital rubella syndrome", "C) Novel influenza A virus infections", "D) Poliomyelitis, paralytic and nonparalytic"],
+        "correctAnswer": "A) Severe acute respiratory syndrome-associated coronavirus disease (SARS)"
+    },
+    {
+        "id": 232,
+        "question": "What is the source of the table listing Notifiable Infectious Diseases, 2017?",
+        "options": ["A) NIH", "B) WHO", "C) MMWR", "D) CDC"],
+        "correctAnswer": "C) MMWR"
+    },
+    {
+        "id": 233,
+        "question": "Morbidity Rate measures the number of people affected by a disease relative to the total population, while Mortality Rate measures the number of what relative to the total population?",
+        "options": ["A) New cases", "B) Existing cases", "C) Recovered people", "D) Deaths"],
+        "correctAnswer": "D) Deaths"
+    },
+    {
+        "id": 234,
+        "question": "What type of disease is the common cold, based on occurrence?",
+        "options": ["A) Sporadic Disease", "B) Endemic Disease", "C) Epidemic Disease", "D) Pandemic Disease"],
+        "correctAnswer": "B) Endemic Disease"
+    },
+    {
+        "id": 235,
+        "question": "What type of disease is tetanus, based on transmission?",
+        "options": ["A) Communicable Disease", "B) Contagious Disease", "C) Noncommunicable Disease", "D) Epidemic Disease"],
+        "correctAnswer": "C) Noncommunicable Disease"
+    },
+    {
+        "id": 236,
+        "question": "The presence of E. coli in the urinary tract is an example of a microbe causing infection in what kind of location?",
+        "options": ["A) Typical", "B) Sterile", "C) Atypical", "D) Nonliving"],
+        "correctAnswer": "C) Atypical"
+    },
+    {
+        "id": 237,
+        "question": "What is the name given to the first stage in the development of disease that has no signs or symptoms?",
+        "options": ["A) Prodromal period", "B) Period of illness", "C) Incubation period", "D) Period of decline"],
+        "correctAnswer": "C) Incubation period"
+    },
+    {
+        "id": 238,
+        "question": "What is the type of transmission where pathogens are spread through contaminated water?",
+        "options": ["A) Airborne", "B) Foodborne", "C) Waterborne", "D) Droplet"],
+        "correctAnswer": "C) Waterborne"
+    },
+    {
+        "id": 239,
+        "question": "What are the two types of Staphylococcus bacteria mentioned as normal microbiota in the eyes (Conjunctiva)?",
+        "options": ["A) S. epidermidis and S. aureus", "B) S. aureus and S. pneumoniae", "C) S. epidermidis and S. pyogenes", "D) S. aureus and S. typhi"],
+        "correctAnswer": "A) S. epidermidis and S. aureus"
+    },
+    {
+        "id": 240,
+        "question": "The production of toxins is a key element of the process of a microorganism injuring the host, which is called what?",
+        "options": ["A) Invasion", "B) Transmission", "C) Pathogenesis", "D) Convalescence"],
+        "correctAnswer": "C) Pathogenesis"
+    },
+    {
+        "id": 241,
+        "question": "What factor contributes to EIDs by changing climate and expanding the distribution of reservoirs?",
+        "options": ["A) Antibiotic and Pesticide Use", "B) Global Warming", "C) Modern Transportation", "D) Bioterrorism"],
+        "correctAnswer": "B) Global Warming"
+    },
+    {
+        "id": 242,
+        "question": "What is an example of a nonliving reservoir that is a continual source of pathogens?",
+        "options": ["A) Human", "B) Animal", "C) Soil", "D) Carrier"],
+        "correctAnswer": "C) Soil"
+    },
+    {
+        "id": 243,
+        "question": "What is the maximum distance for the spread of pathogens via Droplet Transmission?",
+        "options": ["A) More than 1 meter", "B) Less than 1 meter", "C) 5 meters", "D) 10 meters"],
+        "correctAnswer": "B) Less than 1 meter"
+    },
+    {
+        "id": 244,
+        "question": "What is the relationship between the number of microbes and time during the Period of Illness?",
+        "options": ["A) Decreasing", "B) Lowest point", "C) Highest point", "D) Zero"],
+        "correctAnswer": "C) Highest point"
+    },
+    {
+        "id": 245,
+        "question": "What disease is listed as an example of a Latent Disease?",
+        "options": ["A) Influenza", "B) Tuberculosis", "C) Shingles", "D) Typhoid fever"],
+        "correctAnswer": "C) Shingles"
+    },
+    {
+        "id": 246,
+        "question": "What is the process that refers to the development and progression of disease?",
+        "options": ["A) Etiology", "B) Epidemiology", "C) Pathology", "D) Pathogenesis"],
+        "correctAnswer": "D) Pathogenesis"
+    },
+    {
+        "id": 247,
+        "question": "According to the CDC, what is the most common infection type for Staphylococcus aureus in HAls?",
+        "options": ["A) Bloodstream", "B) Urinary tract infections", "C) Diarrhea", "D) Surgical wound"],
+        "correctAnswer": "D) Surgical wound"
+    }
+];
+        let currentItemIndex = 0;
+        let score = 0;
+        let answeredCorrectly = false;
+        let questionOrder = [];
+
+        // Removed the unused quizOptions reference that was causing null errors
+        const quizApp = document.getElementById('quiz-app');
+        const itemList = document.getElementById('item-list');
+        const itemGrid = document.getElementById('item-grid');
+        const itemNumberSpan = document.getElementById('item-number');
+        const scoreSpan = document.getElementById('score');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextButton = document.getElementById('next-button');
+        const resetButton = document.getElementById('reset-button');
+        const totalItemsDisplay = document.getElementById('total-items-display');
+        const totalItems = quizData.length; 
+
+        // Removed unused showOptions function
+
+        function showItemList() {
+            // Only toggle between the two existing views: item-list and quiz-app
+            quizApp.classList.add('hidden');
+            itemList.classList.remove('hidden');
+            generateItemList();
+        }
+
+        function generateItemList() {
+            itemGrid.innerHTML = '';
+            // Update item list title to show correct number of questions
+            totalItemsDisplay.textContent = totalItems;
+            
+            for (let i = 1; i <= totalItems; i++) {
+                const button = document.createElement('button');
+                button.textContent = i;
+                button.className = "glass-button px-2 py-1 rounded-md text-sm font-semibold text-white shadow-lg";
+                button.onclick = () => startQuizFromItem(i);
+                itemGrid.appendChild(button);
+            }
+        }
+
+        function startQuizFromItem(itemId) {
+            // Only toggle between the two existing views: item-list and quiz-app
+            itemList.classList.add('hidden');
+            quizApp.classList.remove('hidden');
+            score = 0;
+            scoreSpan.textContent = score;
+
+            // Find the index of the selected item and start the sequence from there
+            const startIndex = quizData.findIndex(item => item.id === itemId);
+            if (startIndex !== -1) {
+                // The questionOrder is sliced from the selected item to the end
+                questionOrder = quizData.slice(startIndex);
+                currentItemIndex = 0;
+                loadNextQuestion();
+            }
+        }
+
+        function loadNextQuestion() {
+            if (currentItemIndex >= questionOrder.length) {
+                endQuiz();
+                return;
+            }
+
+            answeredCorrectly = false;
+            feedbackText.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            // Ensure the reset button shows the correct text when in quiz mode
+            resetButton.textContent = "Back to Item List"; 
+            resetButton.onclick = showItemList; 
+            resetButton.classList.remove('hidden'); 
+
+            const currentItem = questionOrder[currentItemIndex];
+            itemNumberSpan.textContent = currentItem.id;
+            questionText.textContent = currentItem.question;
+            optionsContainer.innerHTML = '';
+
+            currentItem.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                // Use consistent button styling for options
+                button.className = "glass-button w-full text-left px-6 py-3 rounded-lg shadow-md hover:bg-white/25 active:bg-white/30";
+                button.onclick = () => checkAnswer(button, option, currentItem.correctAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedButton, selectedAnswer, correctAnswer) {
+            if (answeredCorrectly) return;
+
+            const allButtons = optionsContainer.querySelectorAll('button');
+            allButtons.forEach(button => {
+                button.classList.add('disabled-button');
+                button.disabled = true;
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                selectedButton.classList.add('correct');
+                score++;
+                scoreSpan.textContent = score;
+                feedbackText.textContent = "Correct!";
+                feedbackText.classList.remove('hidden');
+                answeredCorrectly = true;
+            } else {
+                selectedButton.classList.add('incorrect');
+                const correctButton = Array.from(allButtons).find(btn => btn.textContent === correctAnswer);
+                if (correctButton) {
+                    correctButton.classList.add('correct');
+                }
+                feedbackText.textContent = "Incorrect. The correct answer is: " + correctAnswer;
+                feedbackText.classList.remove('hidden');
+            }
+
+            nextButton.classList.remove('hidden');
+            currentItemIndex++;
+        }
+
+        function endQuiz() {
+            questionText.textContent = "Quiz Complete!";
+            optionsContainer.innerHTML = `<p class="text-center text-xl">You have finished the quiz! Your final score is <span class="font-bold">${score}</span> out of ${questionOrder.length} questions answered in this session.</p>`;
+            nextButton.classList.add('hidden');
+            resetButton.textContent = "Restart/Change Item";
+            resetButton.onclick = showItemList; 
+            resetButton.classList.remove('hidden');
+        }
+        
+        // Initial call to generate the item list when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            generateItemList();
+            showItemList(); // Default view on load
+        });
+    </script>
+</body>
+</html>
